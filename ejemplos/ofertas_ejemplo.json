@@ -1,0 +1,87 @@
+[
+ {
+  "id": "1",
+  "title": "Junior Data Analyst (Remote LATAM)",
+  "company": "DataNova",
+  "url": "https://example.com/1",
+  "location": "Remote - LATAM",
+  "kind": "empleo",
+  "salary": "USD 1200-1600/mes",
+  "description": "We are looking for a Junior Data Analyst with Python, pandas, SQL and Power BI. You will automate dashboards and clean data in PostgreSQL. English B1+ required. Students in last semesters are welcome."
+ },
+ {
+  "id": "2",
+  "title": "Practicante de Ingeniería de Datos",
+  "company": "Banco Ejemplo",
+  "url": "https://example.com/2",
+  "location": "Bogotá (híbrido)",
+  "kind": "empleo",
+  "description": "Buscamos practicante de ingeniería de datos con conocimientos en Python, SQL y ETL. Deseable Airflow, Spark y nube (AWS). Estudiante de últimos semestres de ingeniería de sistemas o datos."
+ },
+ {
+  "id": "3",
+  "title": "Web scraping script for real-estate listings",
+  "company": "Cliente freelance",
+  "url": "https://example.com/3",
+  "location": "Remote",
+  "kind": "freelance",
+  "salary": "USD 150-300 (precio fijo)",
+  "description": "Need a Python developer to build a scraper with BeautifulSoup or Selenium that collects property prices daily and stores them in a CSV or PostgreSQL database.",
+  "budget": {
+   "min": 150,
+   "max": 300,
+   "currency": "USD"
+  }
+ },
+ {
+  "id": "4",
+  "title": "Senior Backend Engineer (Go, Kubernetes)",
+  "company": "CloudScale",
+  "url": "https://example.com/4",
+  "location": "USA only",
+  "kind": "empleo",
+  "description": "7+ years of experience building distributed systems in Go. Deep Kubernetes and AWS expertise. Must be located in the US."
+ },
+ {
+  "id": "5",
+  "title": "Firmware IoT con ESP32 (freelance)",
+  "company": "AgroTech",
+  "url": "https://example.com/5",
+  "location": "Remoto",
+  "kind": "freelance",
+  "salary": "COP 2.000.000",
+  "description": "Proyecto para programar sensores de humedad con ESP32, enviar datos por MQTT y mostrar un dashboard simple. Se valora experiencia con Arduino y Python.",
+  "budget": {
+   "min": 2000000,
+   "max": 2000000,
+   "currency": "COP"
+  }
+ },
+ {
+  "id": "6",
+  "title": "Diseñador gráfico",
+  "company": "Agencia Creativa",
+  "url": "https://example.com/6",
+  "location": "Medellín",
+  "kind": "empleo",
+  "description": "Diseñador con dominio de Illustrator, Photoshop y Figma para campañas en redes sociales."
+ },
+ {
+  "id": "7",
+  "title": "Werkstudent Data Engineering (m/w/d)",
+  "company": "DatenWerk GmbH",
+  "url": "https://example.com/7",
+  "location": "Berlin",
+  "kind": "empleo",
+  "description": "Wir suchen einen Werkstudenten mit Kenntnissen in Python und SQL. Du arbeitest mit unserem Team an ETL-Pipelines und bist für die Datenqualität verantwortlich. Erfahrung mit Airflow ist ein Plus. Sehr gute Deutschkenntnisse sind für die Stelle erforderlich."
+ },
+ {
+  "id": "8",
+  "title": "Estágio em Análise de Dados",
+  "company": "Dados Brasil",
+  "url": "https://example.com/8",
+  "location": "Remoto - Brasil",
+  "kind": "empleo",
+  "description": "Buscamos estagiário para a nossa equipe de dados. Você vai trabalhar com Python, SQL e Power BI na criação de relatórios para a empresa. É necessário ter conhecimento em estatística e não é preciso ter experiência prévia."
+ }
+]

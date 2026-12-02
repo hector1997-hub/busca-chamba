@@ -1,0 +1,99 @@
+# ==========================================================
+#  BuscaChamba · .gitignore
+# ==========================================================
+
+# ----------------------------------------------------------
+#  Secretos y API keys (NUNCA subir)
+# ----------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# ----------------------------------------------------------
+#  Datos personales: hojas de vida, configs y ofertas propias
+#  (solo se suben los archivos anónimos de ejemplos/)
+# ----------------------------------------------------------
+cv_*.md
+cv_*.pdf
+cv_*.docx
+cv_*.txt
+config_*.yaml
+!config.example.yaml
+ofertas_*.json
+Guia_CV_*.md
+CV_*.tex
+CV_*.pdf
+!ejemplos/**
+
+# ----------------------------------------------------------
+#  Resultados generados por el programa
+# ----------------------------------------------------------
+salida/
+salida_*/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ----------------------------------------------------------
+#  Python
+# ----------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+pip-wheel-metadata/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Pruebas, cobertura y herramientas
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.ipynb_checkpoints/
+
+# ----------------------------------------------------------
+#  LaTeX (archivos temporales de compilación)
+# ----------------------------------------------------------
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv
+
+# ----------------------------------------------------------
+#  Editores y sistema operativo
+# ----------------------------------------------------------
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----------------------------------------------------------
+#  Claude Code (configuración local)
+# ----------------------------------------------------------
+.claude/settings.local.json

@@ -1,0 +1,28 @@
+Laura Gómez Rincón
+Estudiante de Ingeniería de Datos e Inteligencia Artificial
+laura.gomez@email.com | +57 300 000 0000 | Tunja, Colombia | github.com/lauragomez
+
+PERFIL
+Estudiante de séptimo semestre con experiencia en análisis de datos, web scraping y modelos de machine learning en Python. Interesada en ingeniería de datos e IoT.
+
+HABILIDADES
+Python, pandas, NumPy, scikit-learn, SQL, PostgreSQL, Power BI, Git, Linux, web scraping con BeautifulSoup y Selenium, ESP32, Arduino, Java, Excel
+
+EXPERIENCIA
+Monitora académica — Universidad Santo Tomás (2025 - actual)
+- Apoyo a estudiantes en Programación y Estructura de Datos en Java.
+- Preparé talleres semanales para 40 estudiantes.
+
+Practicante de análisis de datos — Comercializadora Andina S.A.S. (2025, 6 meses)
+- Automaticé reportes de ventas en Python y Power BI, reduciendo de 6 a 1 hora el informe semanal.
+- Limpié y unifiqué bases de datos de clientes en PostgreSQL.
+
+PROYECTOS
+- Medición de consumo eléctrico con ESP32: captura de datos de potencia, almacenamiento y modelo de machine learning para detectar anomalías.
+- Scraper de precios de vivienda: recolección diaria con BeautifulSoup y modelo de regresión en scikit-learn.
+
+EDUCACIÓN
+Ingeniería de Datos e Inteligencia Artificial — Universidad Santo Tomás, Tunja (2023 - 2027)
+
+IDIOMAS
+Español nativo, Inglés B1

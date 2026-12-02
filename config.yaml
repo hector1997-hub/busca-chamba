@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------- JobMatch
+cv: "ejemplos/cv_ejemplo.txt"        # tu hoja de vida: .pdf, .docx, .txt o .md
+
+llm:
+  provider: anthropic                # anthropic | openai | gemini | ollama
+  model: claude-sonnet-5-5           # p.ej. claude-haiku-5-5 (más barato), gemini-2.5-flash, llama3.1
+  base_url: null                     # solo para APIs compatibles con OpenAI (Groq, OpenRouter...) u Ollama remoto
+  temperature: 0.2
+
+busqueda:
+  consultas: []                      # vacío = las genera el LLM a partir de tu CV. Ej: ["python", "data analyst"]
+  max_consultas: 4
+  fuentes: [remotive, remoteok, arbeitnow, jobicy, freelancer]   # agrega "archivo" para tus propias ofertas
+  archivo_ofertas: "ejemplos/ofertas_ejemplo.json"
+  max_por_fuente: 40                 # por consulta
+  dias_maximos: 30                   # descarta ofertas más viejas
+  idiomas: [es, en]                  # idiomas de oferta aceptados: es, en, pt, de, fr. Vacío [] = todos
+  descartar_idioma_desconocido: true   # con un filtro de idiomas, descarta las ofertas cuyo idioma no se pudo detectar
+  palabras_excluidas: ["senior staff", "principal engineer", "10+ years", "security clearance"]
+
+filtro:
+  top_prefiltro: 25                  # cuántas pasan al LLM (controla el costo)
+  puntaje_minimo: 65                 # desde qué puntaje se adapta el CV
+  max_adaptaciones: 10
+
+freelance:
+  generar_propuesta: true            # plan, horas, precio y mensaje para cada proyecto freelance compatible
+  adaptar_cv: false                  # true = además genera CV adaptado para proyectos freelance
+  tarifa_hora: 10                    # tu tarifa por hora
+  moneda: USD
+  horas_por_dia: 4                   # horas que le dedicas al día (para calcular el plazo)
+  margen_imprevistos: 1.2            # multiplica las horas estimadas (1.2 = +20 %)
+
+salida:
+  carpeta: salida
+  historial: historial.db
+  idioma_cv: auto                    # auto = idioma de la oferta | es | en
+  carta_presentacion: true
+  latex:
+    activar: false                   # true = además del .docx, genera el CV adaptado en LaTeX (plantilla Plasmati)
+    fuente: default                  # fontin (debe estar instalada) | default (Latin Modern, viene con LaTeX)
+    compilar: false                  # true = compila a PDF con xelatex (necesita MiKTeX o TeX Live)
+    una_pagina: true                 # pide al LLM una versión que quepa en una página
