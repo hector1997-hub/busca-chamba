@@ -10,8 +10,11 @@ llm:
 busqueda:
   consultas: []                      # vacío = las genera el LLM a partir de tu CV. Ej: ["python", "data analyst"]
   max_consultas: 4
-  fuentes: [remotive, remoteok, arbeitnow, jobicy, freelancer]   # agrega "archivo" para tus propias ofertas
+  fuentes: [remotive, remoteok, arbeitnow, jobicy, freelancer, empresas]   # agrega "archivo" para tus propias ofertas
   archivo_ofertas: "ejemplos/ofertas_ejemplo.json"
+  archivo_empresas: "empresas.yaml"  # portales de empresas con vacantes en Colombia/LATAM (fuente "empresas")
+  # ubicaciones_empresas: [colombia, bogota, medellin, latam, americas]   # por defecto: ciudades de Colombia + LATAM; [] = todas
+  max_empresas_por_consulta: 150     # tope para la fuente "empresas", que junta muchos portales
   max_por_fuente: 40                 # por consulta
   dias_maximos: 30                   # descarta ofertas más viejas
   idiomas: [es, en]                  # idiomas de oferta aceptados: es, en, pt, de, fr. Vacío [] = todos

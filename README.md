@@ -80,6 +80,14 @@ En `config.yaml → busqueda → idiomas` pones los idiomas que aceptas (`es`, `
 
 **Costo aproximado por corrida:** 1 llamada de perfil + `top_prefiltro` calificaciones + `max_adaptaciones` adaptaciones. Con los valores por defecto son unas 36 llamadas.
 
+## Portales de empresas (fuente `empresas`)
+
+Muchas empresas publican sus vacantes en una plataforma de reclutamiento con API pública: Greenhouse, Lever, Ashby, SmartRecruiters o Workable. La fuente `empresas` lee directamente los portales de las empresas listadas en [`empresas.yaml`](empresas.yaml), que trae más de 30 empresas con vacantes en Colombia o abiertas a LATAM (Addi, Nubank, Clara, CI&T, Endava, Bosch, Experian, Truelogic, entre otras).
+
+- Para agregar una empresa, busca la URL de su portal de vacantes. Si es algo como `jobs.lever.co/<id>` o `jobs.ashbyhq.com/<id>`, agrega una línea con la plataforma y el `id`.
+- Las empresas grandes publican vacantes de todo el mundo, así que solo se dejan las de Colombia y LATAM. Cambia las ubicaciones con `busqueda → ubicaciones_empresas`, o por empresa con `ubicaciones`.
+- Empresas como Accenture (Workday) o Pragma no tienen API pública utilizable. Sus ofertas se pueden pegar a mano en el archivo de ofertas (ver abajo).
+
 ## Ofertas de Colombia / LinkedIn / Computrabajo
 
 Esos sitios no tienen API pública, y sus términos prohíben el scraping automatizado, así que no vienen incluidos. Si una oferta de ahí te interesa, pégala en un JSON con el formato de `ejemplos/ofertas_ejemplo.json` y agrega `archivo` a `fuentes`. El programa la califica y adapta igual que las demás.
@@ -96,6 +104,7 @@ Para agregar otra fuente, escribe una función `fuente(query, cfg) -> list[Job]`
 ```
 main.py                 orquestador (CLI)
 config.yaml             configuración
+empresas.yaml           empresas cuyos portales se consultan (fuente "empresas")
 jobmatch/cv_reader.py   lectura de PDF/DOCX/TXT
 jobmatch/llm.py         cliente HTTP para Anthropic/OpenAI/Gemini/Ollama + modo demo
 jobmatch/sources.py     fuentes de ofertas

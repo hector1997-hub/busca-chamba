@@ -2,6 +2,8 @@
 
 Empleo remoto: Remotive, RemoteOK, Arbeitnow, Jobicy
 Freelance:     Freelancer.com (API pública de proyectos activos)
+Empresas:      'empresas' -> portales de empleo de empresas concretas (lista en empresas.yaml),
+               vía la API pública de su plataforma: Greenhouse, Lever, Ashby, SmartRecruiters, Workable
 Local:         'archivo' -> un JSON propio con ofertas que pegues tú (LinkedIn, Computrabajo...)
 
 Para agregar una fuente nueva: escribe una función `def fuente(query, cfg) -> list[Job]`
@@ -11,10 +13,12 @@ import html
 import json
 import re
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
 import requests
+import yaml
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; JobMatch/1.0; uso personal)"}
 TIMEOUT = 30
@@ -218,6 +222,182 @@ def freelancer(query, cfg):
     return out
 
 
+# ---------------------------------------------------------------- portales de empresas (ATS)
+# Muchas empresas publican sus vacantes en una plataforma de reclutamiento (ATS) que ofrece una
+# API pública de solo lectura, hecha para mostrar esas vacantes en otros sitios. Un conector por
+# plataforma sirve para todas las empresas que la usan. La lista de empresas va en empresas.yaml.
+
+# Ubicaciones aceptadas por defecto (sin tildes ni mayúsculas). Las grandes empresas publican
+# vacantes de todo el mundo; esto deja solo Colombia y las abiertas a LATAM.
+UBICACIONES_DEFECTO = ["colombia", "bogota", "medellin", "cali", "barranquilla", "bucaramanga",
+                       "cartagena", "pereira", "manizales", "latam", "latin america", "latinoamerica",
+                       "south america", "americas"]
+MAX_DETALLES = 60   # SmartRecruiters exige una petición por vacante para traer la descripción
+
+
+def _norm(s) -> str:
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode()
+    return s.lower()
+
+
+def _location_filter(keywords):
+    """Devuelve una función que dice si una ubicación contiene alguna de las palabras.
+    Usa límites de palabra para que 'cali' no coincida con 'California'. Lista vacía = todas."""
+    pats = [re.compile(r"\b" + re.escape(_norm(k)) + r"\b") for k in keywords]
+    return lambda loc: not pats or any(p.search(_norm(loc)) for p in pats)
+
+
+def _ms_to_iso(ms) -> str:
+    try:
+        return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc).isoformat()
+    except (TypeError, ValueError, OSError):
+        return ""
+
+
+def _greenhouse(emp, keep):
+    data = _get(f"https://boards-api.greenhouse.io/v1/boards/{emp['id']}/jobs", {"content": "true"})
+    return [Job("greenhouse", f"{emp['id']}-{j['id']}", j.get("title", ""), emp["nombre"],
+                j.get("absolute_url", ""), clean_html(html.unescape(j.get("content") or "")),
+                (j.get("location") or {}).get("name", ""),
+                [d.get("name", "") for d in j.get("departments") or [] if d.get("name")],
+                "empleo", "", j.get("first_published") or j.get("updated_at", ""))
+            for j in data.get("jobs", [])]
+
+
+def _lever(emp, keep):
+    data = _get(f"https://api.lever.co/v0/postings/{emp['id']}", {"mode": "json"})
+    out = []
+    for j in data:
+        cat = j.get("categories") or {}
+        loc = ", ".join(x for x in (cat.get("allLocations") or [cat.get("location")]) if x)
+        if j.get("workplaceType") == "remote":
+            loc = "Remoto · " + loc
+        parts = [j.get("descriptionPlain") or clean_html(j.get("description", ""))]
+        for block in j.get("lists") or []:
+            parts.append(block.get("text", "") + "\n" + clean_html(block.get("content", "")))
+        parts.append(j.get("additionalPlain", ""))
+        sr = j.get("salaryRange") or {}
+        sal = f"{sr.get('currency', '')} {sr['min']}-{sr.get('max', '')} {sr.get('interval', '')}".strip() \
+            if sr.get("min") else ""
+        out.append(Job("lever", f"{emp['id']}-{j['id']}", j.get("text", ""), emp["nombre"],
+                       j.get("hostedUrl", ""), "\n".join(p for p in parts if p), loc,
+                       [x for x in (cat.get("team"), cat.get("department"), cat.get("commitment")) if x],
+                       "empleo", sal, _ms_to_iso(j.get("createdAt"))))
+    return out
+
+
+def _ashby(emp, keep):
+    data = _get(f"https://api.ashbyhq.com/posting-api/job-board/{emp['id']}", {"includeCompensation": "true"})
+    out = []
+    for j in data.get("jobs", []):
+        if j.get("isListed") is False:
+            continue
+        locs = [j.get("location")] + [s.get("location") for s in j.get("secondaryLocations") or []]
+        loc = ", ".join(x for x in locs if x)
+        if j.get("isRemote"):
+            loc = "Remoto · " + loc
+        comp = (j.get("compensation") or {}).get("compensationTierSummary") or ""
+        out.append(Job("ashby", f"{emp['id']}-{j['id']}", j.get("title", ""), emp["nombre"],
+                       j.get("jobUrl", ""), j.get("descriptionPlain") or clean_html(j.get("descriptionHtml", "")),
+                       loc, [x for x in (j.get("department"), j.get("team"), j.get("employmentType")) if x],
+                       "empleo", comp, j.get("publishedAt", "")))
+    return out
+
+
+def _smartrecruiters(emp, keep):
+    base = f"https://api.smartrecruiters.com/v1/companies/{emp['id']}/postings"
+    params = {"limit": 100}
+    if emp.get("pais", "co"):            # la API filtra por país (código ISO); pais: null = todos
+        params["country"] = emp.get("pais", "co")
+    out = []
+    for p in _get(base, params).get("content", []):
+        loc = p.get("location") or {}
+        loc_txt = loc.get("fullLocation") or ", ".join(x for x in (loc.get("city"), loc.get("country")) if x)
+        if loc.get("remote"):
+            loc_txt = "Remoto · " + loc_txt
+        if not keep(loc_txt):
+            continue                      # filtrar antes de pedir el detalle ahorra peticiones
+        if len(out) >= MAX_DETALLES:
+            break
+        d = _get(f"{base}/{p['id']}")
+        secs = (d.get("jobAd") or {}).get("sections") or {}
+        desc = "\n".join(clean_html((secs.get(k) or {}).get("text", ""))
+                         for k in ("jobDescription", "qualifications", "additionalInformation"))
+        out.append(Job("smartrecruiters", f"{emp['id']}-{p['id']}", p.get("name", ""), emp["nombre"],
+                       d.get("postingUrl") or f"https://jobs.smartrecruiters.com/{emp['id']}/{p['id']}",
+                       desc, loc_txt,
+                       [x for x in ((p.get("function") or {}).get("label"),
+                                    (p.get("experienceLevel") or {}).get("label")) if x],
+                       "empleo", "", p.get("releasedDate", "")))
+        time.sleep(0.2)
+    return out
+
+
+def _workable(emp, keep):
+    data = _get(f"https://apply.workable.com/api/v1/widget/accounts/{emp['id']}", {"details": "true"})
+    out = []
+    for j in data.get("jobs", []):
+        loc = ", ".join(x for x in (j.get("city"), j.get("state"), j.get("country")) if x)
+        if j.get("telecommuting"):
+            loc = "Remoto · " + loc
+        out.append(Job("workable", f"{emp['id']}-{j.get('shortcode')}", j.get("title", ""), emp["nombre"],
+                       j.get("url") or j.get("shortlink", ""), clean_html(j.get("description", "")), loc,
+                       [x for x in (j.get("department"), j.get("employment_type")) if x],
+                       "empleo", "", j.get("published_on") or j.get("created_at", "")))
+    return out
+
+
+PLATAFORMAS = {"greenhouse": _greenhouse, "lever": _lever, "ashby": _ashby,
+               "smartrecruiters": _smartrecruiters, "workable": _workable}
+
+
+def _load_companies(path):
+    if not path:
+        return []
+    data = yaml.safe_load(open(path, encoding="utf-8")) or {}
+    return (data.get("empresas") if isinstance(data, dict) else data) or []
+
+
+def _merge_duplicates(jobs):
+    """Algunas empresas publican la misma vacante una vez por ciudad. Se deja una sola
+    (la primera) con todas las ubicaciones, para no pagar varias calificaciones del LLM."""
+    merged = {}
+    for j in jobs:
+        key = (j.company, _norm(j.title).strip())
+        if key not in merged:
+            merged[key] = j
+            continue
+        first = merged[key]
+        extra = j.location.replace("Remoto · ", "")
+        if extra and extra not in first.location and len(first.location) < 200:
+            first.location += " | " + extra
+    return list(merged.values())
+
+
+def empresas(query, cfg):
+    """Vacantes de los portales de las empresas listadas en `archivo_empresas`.
+    Se descargan una vez por corrida y luego se filtran por cada consulta."""
+    def load():
+        default_kw = cfg.get("ubicaciones_empresas", UBICACIONES_DEFECTO)
+        out = []
+        for emp in _load_companies(cfg.get("archivo_empresas")):
+            fn = PLATAFORMAS.get(str(emp.get("plataforma", "")).lower())
+            if not fn or not emp.get("id"):
+                print(f"  ! empresa mal configurada (plataforma o id): {emp}")
+                continue
+            emp = {**emp, "nombre": emp.get("nombre") or emp["id"]}
+            keep = _location_filter(emp.get("ubicaciones", default_kw))
+            try:
+                jobs = [j for j in fn(emp, keep) if keep(j.location)]
+            except Exception as e:  # una empresa caída no detiene el resto
+                print(f"  ! {emp['nombre']} ({emp['plataforma']}): {type(e).__name__}: {str(e)[:100]}")
+                continue
+            out.extend(jobs)
+            time.sleep(0.3)
+        return _merge_duplicates(out)
+    return [j for j in _cached("empresas", load) if _matches(j, query)]
+
+
 def archivo(query, cfg):
     """Ofertas propias en JSON: [{"title","company","url","description","location","kind",...}]"""
     def load():
@@ -234,7 +414,7 @@ def archivo(query, cfg):
 
 
 SOURCES = {"remotive": remotive, "remoteok": remoteok, "arbeitnow": arbeitnow,
-           "jobicy": jobicy, "freelancer": freelancer, "archivo": archivo}
+           "jobicy": jobicy, "freelancer": freelancer, "empresas": empresas, "archivo": archivo}
 
 
 # ---------------------------------------------------------------- orquestación
@@ -254,7 +434,10 @@ def fetch_all(queries, cfg, log=print):
         n_before = len(found)
         for q in (queries if name != "archivo" else [""]):
             try:
-                for job in fn(q, cfg)[: cfg.get("max_por_fuente", 40)]:
+                # 'empresas' junta muchos portales en una sola fuente: tiene su propio tope
+                limit = cfg.get("max_empresas_por_consulta", 150) if name == "empresas" \
+                    else cfg.get("max_por_fuente", 40)
+                for job in fn(q, cfg)[:limit]:
                     found.setdefault(job.uid, job)
             except Exception as e:  # una fuente caída no detiene el resto
                 log(f"  ! {name} ('{q}'): {type(e).__name__}: {str(e)[:120]}")

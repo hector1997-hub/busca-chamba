@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------- JobMatch · portales de empresas
+# Empresas cuyas vacantes se leen desde la API pública de su plataforma de reclutamiento (ATS).
+# Se usan cuando "empresas" está en busqueda.fuentes y busqueda.archivo_empresas apunta aquí.
+#
+# Campos:
+#   nombre      cómo aparece en el reporte
+#   plataforma  greenhouse | lever | ashby | smartrecruiters | workable
+#   id          identificador de la empresa en esa plataforma (sale en la URL de su portal):
+#                 greenhouse      boards.greenhouse.io/<id>   o  job-boards.greenhouse.io/<id>
+#                 lever           jobs.lever.co/<id>
+#                 ashby           jobs.ashbyhq.com/<id>
+#                 smartrecruiters jobs.smartrecruiters.com/<id>
+#                 workable        apply.workable.com/<id>
+#   ubicaciones (opcional) reemplaza busqueda.ubicaciones_empresas solo para esta empresa; [] = todas
+#   pais        (opcional, solo smartrecruiters) código ISO del país a pedir a la API; por defecto co
+#
+# Verificadas el 2026-12-06: todas tenían vacantes publicadas en Colombia o abiertas a LATAM.
+# El número entre paréntesis es cuántas había ese día; cambia con el tiempo.
+#
+# No incluidas:
+#   Accenture  usa Workday, que no tiene API pública y rechazó las consultas automáticas (error 429).
+#   Pragma     su portal carga las vacantes de una forma que no se pudo identificar.
+#   Rappi, Mercado Libre, Globant, EPAM, Bancolombia: portales propios, sin API pública encontrada.
+#   Para esas, copia las ofertas que te interesen en tu archivo de ofertas (fuente "archivo").
+
+empresas:
+  # --- Producto y fintech con equipo en Colombia
+  - {nombre: Addi,            plataforma: ashby,           id: addi}                 # (27) fintech colombiana
+  - {nombre: Nubank,          plataforma: ashby,           id: nubank}               # (14) Bogotá
+  - {nombre: Clara,           plataforma: greenhouse,      id: clara}                # (35) fintech, Bogotá
+  - {nombre: Sezzle,          plataforma: greenhouse,      id: sezzle}               # (60) Colombia remoto
+  - {nombre: Cobre,           plataforma: greenhouse,      id: cobre}                # (2)  fintech, Bogotá
+  - {nombre: Simetrik,        plataforma: ashby,           id: simetrik}             # (3)  colombiana, LATAM
+  - {nombre: Yuno,            plataforma: lever,           id: yuno}                 # (1)  pagos, Colombia
+  - {nombre: Bia Energy,      plataforma: lever,           id: biaenergy}            # (23) colombiana, Bogotá
+  - {nombre: Platzi,          plataforma: workable,        id: platzi}               # educación, colombiana
+  - {nombre: Airtm,           plataforma: lever,           id: airtm}                # (7)  LATAM remoto
+  - {nombre: Jobandtalent,    plataforma: lever,           id: jobandtalent}         # (4)  Bogotá, Cali, Barranquilla
+  - {nombre: Experian,        plataforma: smartrecruiters, id: experian}             # (11) Bogotá
+  - {nombre: Bosch,           plataforma: smartrecruiters, id: BoschGroup}           # (18) Bogotá
+
+  # --- Consultoras y casas de software con sede en Colombia
+  - {nombre: CI&T,            plataforma: lever,           id: ciandt}               # (11) Colombia
+  - {nombre: Endava,          plataforma: smartrecruiters, id: endava}               # (1)  Bogotá
+  - {nombre: Wizeline,        plataforma: greenhouse,      id: wizeline}             # (4)  Colombia
+  - {nombre: Applaudo,        plataforma: smartrecruiters, id: applaudostudios}      # (5)  Bogotá
+  - {nombre: UruIT,           plataforma: smartrecruiters, id: uruit}                # (3)  Medellín
+  - {nombre: Koombea,         plataforma: smartrecruiters, id: koombea}              # (1)  Barranquilla
+  - {nombre: Talos Digital,   plataforma: smartrecruiters, id: talosdigital}         # (1)  Medellín
+  - {nombre: Solvo Global,    plataforma: smartrecruiters, id: solvoglobal}          # (1)  Medellín
+  - {nombre: Pariveda,        plataforma: ashby,           id: pariveda}             # (2)  Bogotá
+  - {nombre: Caseware,        plataforma: lever,           id: caseware}             # (4)  Bogotá, Medellín
+  - {nombre: Findasense,      plataforma: workable,        id: findasense}           # Bogotá
+
+  # --- Remoto para LATAM (staffing y empresas globales)
+  - {nombre: Truelogic,       plataforma: ashby,           id: truelogic}            # (37) LATAM
+  - {nombre: Bluelight,       plataforma: lever,           id: bluelightconsulting}  # (56) varias ciudades de Colombia
+  - {nombre: Arionkoder,      plataforma: greenhouse,      id: arionkoder}           # (15) LATAM
+  - {nombre: Toptal,          plataforma: lever,           id: toptal}               # (3)  Sudamérica
+  - {nombre: Turing,          plataforma: greenhouse,      id: turing}               # (1)  Colombia
+  - {nombre: Canonical,       plataforma: greenhouse,      id: canonical}            # (77) "Home Based - Americas"
+  - {nombre: Datadog,         plataforma: greenhouse,      id: datadog}              # (2)  Colombia remoto
+  - {nombre: Snowflake,       plataforma: ashby,           id: snowflake}            # (2)  Colombia remoto
+  - {nombre: Sophos,          plataforma: ashby,           id: sophos}               # (1)  Colombia (ciberseguridad, no Sophos Solutions)
