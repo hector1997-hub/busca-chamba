@@ -1,6 +1,7 @@
 """Fuentes de ofertas con API pública (sin scraping de sitios que lo prohíben).
 
-Empleo remoto: Remotive, RemoteOK, Arbeitnow, Jobicy
+Empleo remoto: Remotive, RemoteOK, Arbeitnow, Jobicy, Himalayas, We Work Remotely (RSS)
+LATAM:         Get on Board
 Freelance:     Freelancer.com (API pública de proyectos activos)
 Empresas:      'empresas' -> portales de empleo de empresas concretas (lista en empresas.yaml),
                vía la API pública de su plataforma: Greenhouse, Lever, Ashby, SmartRecruiters, Workable
@@ -14,8 +15,10 @@ import json
 import re
 import time
 import unicodedata
+import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 import requests
 import yaml
@@ -72,6 +75,8 @@ def parse_date(v):
     try:
         if isinstance(v, (int, float)) or str(v).isdigit():
             return datetime.fromtimestamp(int(v), tz=timezone.utc)
+        if re.match(r"^[A-Za-z]{3}, ", str(v)):      # formato RSS: "Mon, 07 Dec 2026 18:33:32 +0000"
+            return parsedate_to_datetime(str(v))
         s = str(v).replace("Z", "+00:00").replace(" ", "T", 1)
         d = datetime.fromisoformat(s[:25]) if "T" in s else datetime.fromisoformat(s[:10])
         return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
@@ -122,6 +127,27 @@ def _get(url, params=None):
     r = requests.get(url, params=params, headers=UA, timeout=TIMEOUT)
     r.raise_for_status()
     return r.json()
+
+
+PAUSA_PAGINAS = 1.0      # segundos entre páginas de una misma API
+MAX_ESPERA_429 = 120     # si la API pide esperar más que esto, se abandona la fuente en esta corrida
+
+
+def _get_polite(url, params=None, as_text=False, retries=2):
+    """GET que respeta los límites de peticiones: ante un 429 espera lo que diga Retry-After
+    (o 30 s, 60 s...) y reintenta. Si la espera pedida es excesiva, falla y la fuente se omite."""
+    for attempt in range(retries + 1):
+        r = requests.get(url, params=params, headers=UA, timeout=TIMEOUT)
+        if r.status_code == 429 and attempt < retries:
+            ra = r.headers.get("Retry-After", "")
+            wait = int(ra) if ra.isdigit() else 30 * (attempt + 1)
+            if wait > MAX_ESPERA_429:
+                break
+            time.sleep(wait)
+            continue
+        break
+    r.raise_for_status()
+    return r.text if as_text else r.json()
 
 
 def _matches(job: Job, query: str) -> bool:
@@ -220,6 +246,131 @@ def freelancer(query, cfg):
                        budget={"min": b.get("minimum"), "max": b.get("maximum"), "currency": cur},
                        hourly=p.get("type") == "hourly"))
     return out
+
+
+def _paginas(cfg, per_page=20):
+    """Cuántas páginas pedir para llegar a max_por_fuente (mínimo 1, máximo 5)."""
+    return max(1, min(5, -(-cfg.get("max_por_fuente", 40) // per_page)))
+
+
+# Get on Board (getonbrd.com): portal de empleo tech de LATAM. API pública sin API key.
+# Sandbox para pruebas: getonbrd_api: https://sandbox.getonbrd.dev/api/v0
+GETONBRD_API = "https://www.getonbrd.com/api/v0"
+_MODALIDAD = {"fully_remote": "Remoto", "remote_local": "Remoto (local)",
+              "hybrid": "Híbrido", "no_remote": "Presencial"}
+
+
+def getonbrd(query, cfg):
+    base = cfg.get("getonbrd_api", GETONBRD_API).rstrip("/")
+    out = []
+    for page in range(1, _paginas(cfg) + 1):
+        data = _get_polite(f"{base}/search/jobs", {"query": query, "per_page": 20, "page": page,
+                                                   "expand": '["company"]'})
+        for j in data.get("data", []):
+            a = j.get("attributes") or {}
+            comp = ((a.get("company") or {}).get("data") or {})
+            company = (comp.get("attributes") or {}).get("name") or str(comp.get("id", ""))
+            parts = []
+            for key in ("description", "functions", "desirable", "benefits", "projects"):
+                if a.get(key):
+                    head = a.get(f"{key}_headline") or ""
+                    parts.append((head + "\n" if head else "") + clean_html(a[key]))
+            loc = ", ".join(a.get("countries") or [])
+            mod = _MODALIDAD.get(a.get("remote_modality") or "", "")
+            sal = ""
+            if a.get("min_salary") or a.get("max_salary"):
+                sal = f"USD {a.get('min_salary') or '?'}-{a.get('max_salary') or '?'}/mes"
+            out.append(Job("getonbrd", str(j.get("id")), a.get("title", ""), company,
+                           (j.get("links") or {}).get("public_url", ""), "\n".join(parts),
+                           f"{mod} · {loc}" if mod and loc else (mod or loc),
+                           [a["category_name"]] if a.get("category_name") else [],
+                           "empleo", sal, a.get("published_at", "")))
+        if page >= (data.get("meta") or {}).get("total_pages", 1):
+            break
+        time.sleep(PAUSA_PAGINAS)
+    return out
+
+
+# Himalayas (himalayas.app): empleo remoto. API pública sin API key; filtra por país.
+HIMALAYAS_API = "https://himalayas.app/jobs/api/search"
+
+
+def _countries_text(countries, pais):
+    if not countries:
+        return "Cualquier país"
+    if len(countries) <= 5:
+        return ", ".join(dict.fromkeys(countries))
+    otros = len(set(countries)) - (1 if pais in countries else 0)
+    return f"{pais} y {otros} países más" if pais in countries else ", ".join(countries[:5]) + "…"
+
+
+def himalayas(query, cfg):
+    pais = cfg.get("himalayas_pais", "Colombia")
+    now = datetime.now(timezone.utc).timestamp()
+    out, seen = [], set()
+    for page in range(1, _paginas(cfg) + 1):
+        params = {"q": query, "page": page}
+        if pais:
+            params["country"] = pais
+        jobs = _get_polite(HIMALAYAS_API, params).get("jobs") or []
+        if not jobs:            # la API indica pedir páginas hasta que una venga vacía
+            break
+        for j in jobs:
+            guid = j.get("guid") or j.get("applicationLink", "")
+            if guid in seen or (j.get("expiryDate") and j["expiryDate"] < now):
+                continue        # duplicada o vencida (las vencidas no se deben mostrar)
+            seen.add(guid)
+            sal = ""
+            if j.get("minSalary") or j.get("maxSalary"):
+                sal = (f"{j.get('currency') or 'USD'} {j.get('minSalary') or '?'}-{j.get('maxSalary') or '?'}"
+                       f" ({j.get('salaryPeriod') or 'annual'})")
+            out.append(Job("himalayas", guid.rstrip("/").split("/")[-1] if guid else str(len(out)),
+                           j.get("title", ""), j.get("companyName", ""),
+                           # applicationLink apunta a himalayas.app: es el enlace de postulación que
+                           # la API exige usar sin cambios, y a la vez da el crédito a Himalayas
+                           j.get("applicationLink") or guid,
+                           clean_html(j.get("description") or j.get("excerpt", "")),
+                           "Remoto · " + _countries_text(j.get("locationRestrictions") or [], pais),
+                           (j.get("seniority") or []) + (j.get("parentCategories") or []),
+                           "empleo", sal, j.get("pubDate", "")))
+        time.sleep(PAUSA_PAGINAS)
+    return out
+
+
+# We Work Remotely: feeds RSS por categoría. No tienen búsqueda: se descargan una vez por corrida
+# (el feed declara ttl de 60 min) y se filtran localmente por cada consulta.
+WWR_FEEDS = {
+    "back-end": "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss",
+    "full-stack": "https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss",
+}
+
+
+def parse_wwr_feed(xml_text):
+    out = []
+    for it in ET.fromstring(xml_text).iter("item"):
+        get = lambda tag: (it.findtext(tag) or "").strip()
+        raw_title = get("title")
+        company, _, title = raw_title.partition(": ")   # el título viene como "Empresa: Cargo"
+        if not title:
+            company, title = "", raw_title
+        link = get("link") or get("guid")
+        country = re.sub(r"[\U0001F1E6-\U0001F1FF]+\s*", "", get("country"))   # quita las banderas emoji
+        loc = ", ".join(x for x in (get("region"), country) if x)
+        out.append(Job("wwr", (get("guid") or link).rstrip("/").split("/")[-1], title, company,
+                       link, clean_html(get("description")), "Remoto · " + loc if loc else "Remoto",
+                       [x for x in (get("category"), get("type")) if x], "empleo", "", get("pubDate")))
+    return out
+
+
+def wwr(query, cfg):
+    def load():
+        out = []
+        for i, url in enumerate(WWR_FEEDS.values()):
+            if i:
+                time.sleep(PAUSA_PAGINAS)
+            out.extend(parse_wwr_feed(_get_polite(url, as_text=True)))
+        return out
+    return [j for j in _cached("wwr", load) if _matches(j, query)]
 
 
 # ---------------------------------------------------------------- portales de empresas (ATS)
@@ -414,7 +565,15 @@ def archivo(query, cfg):
 
 
 SOURCES = {"remotive": remotive, "remoteok": remoteok, "arbeitnow": arbeitnow,
-           "jobicy": jobicy, "freelancer": freelancer, "empresas": empresas, "archivo": archivo}
+           "jobicy": jobicy, "getonbrd": getonbrd, "himalayas": himalayas, "wwr": wwr,
+           "freelancer": freelancer, "empresas": empresas, "archivo": archivo}
+
+# Nombre que se muestra en la consola y en el reporte (el resto usa la clave tal cual)
+SOURCE_LABELS = {"getonbrd": "Get on Board", "himalayas": "Himalayas", "wwr": "We Work Remotely"}
+
+
+def source_label(source: str) -> str:
+    return SOURCE_LABELS.get(source, source)
 
 
 # ---------------------------------------------------------------- orquestación
@@ -443,7 +602,7 @@ def fetch_all(queries, cfg, log=print):
                 log(f"  ! {name} ('{q}'): {type(e).__name__}: {str(e)[:120]}")
                 break
             time.sleep(0.7)  # ser amable con las APIs
-        log(f"  · {name}: {len(found) - n_before} ofertas")
+        log(f"  · {source_label(name)}: {len(found) - n_before} ofertas")
 
     jobs, skipped_lang = [], {}
     for job in found.values():

@@ -1,0 +1,135 @@
+{
+ "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+ "updatedAt": 1796239819,
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 347,
+ "jobs": [
+  {
+   "title": "Senior React Full-stack Developer",
+   "excerpt": "helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest.",
+   "companyName": "lemon.io",
+   "companySlug": "lemon-io",
+   "companyLogo": "https://cdn-images.himalayas.app/7q73pk07sy2xiwd47drvhwevk93r",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "Albania",
+    "Andorra",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Colombia"
+   ],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Senior-Full-Stack-Engineer-(React-Node.Js)",
+    "Senior-Full-Stack-Development",
+    "Full-Stack-Developer",
+    "Full-Stack-Developer-React-Node.Js",
+    "React-Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<p> helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest. We’ve been doing this since 2015, and more than 1,500 companies have hired engineers through us.</p><p>New roles for Senior React Full-stack Engineers come in all the time, and several are open right now.</p><p><strong>Two ways to work with clients</strong></p><ul class=\"list-disc list-outside leading-3 -mt-2\">\n<li class=\"leading-normal -mb-2\"><p><strong>Contract:</strong> most roles are contract-based. You join the client’s team and work as part of it.</p></li>\n<li class=\"leading-normal -mb-2\"><p><strong>Direct hire:</strong> some clients hire engineers full-time, and we support you through the process.</p></li>\n</ul><p>Because companies trust our vetting, applying through  is often a shortcut. You get to the client faster than going through their full hiring process on your own.</p><p><strong>What you get</strong></p><ul class=\"list-disc list-outside leading-3 -mt-2\">\n<li class=\"leading-normal -mb-2\"><p>Competitive rate, based on your seniority and skills</p></li>\n<li class=\"leading-normal -mb-2\"><p>We find the projects. No client hunting or rate negotiations. We match you manually based on your skills and preferences.</p></li>\n<li class=\"leading-normal -mb-2\"><p>Flexible schedule. Work async or with a small overlap with the team’s hours.</p></li>\n<li class=\"leading-normal -mb-2\"><p>No micromanagement, no screen trackers</p></li>\n<li class=\"",
+   "pubDate": 1794317072,
+   "expiryDate": 1796908875,
+   "applicationLink": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer?utm_source=api",
+   "guid": "https://himalayas.app/companies/lemon-io/jobs/senior-react-full-stack-developer"
+  },
+  {
+   "title": "Senior React Native Engineer (Expo & TypeScript)",
+   "excerpt": "Join Our Team Oowlish, one of Latin America's rapidly expanding software development companies, is seeking experienced technology professionals to enhance our diverse and vibrant team.",
+   "companyName": "Oowlish Technology",
+   "companySlug": "oowlish-technology",
+   "companyLogo": "https://cdn-images.himalayas.app/m43e6lax5g7uia1ccxeaiiu94esa",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Argentina",
+    "Brazil",
+    "Colombia",
+    "Mexico",
+    "Colombia"
+   ],
+   "timezoneRestrictions": [
+    -8,
+    -7,
+    -6
+   ],
+   "categories": [
+    "React-Native-Engineer",
+    "Mobile-Software-Engineer",
+    "Frontend-Engineer",
+    "Mobile-Application-Developer",
+    "React-Native-Developer",
+    "Senior-React-Native-Mobile-Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<h3>Join Our Team</h3><div>Oowlish, one of Latin America's rapidly expanding software development companies, is seeking experienced technology professionals to enhance our diverse and vibrant team.</div><div>As a valued member of Oowlish, you will collaborate with premier clients from the United States and Europe, contributing to pioneering digital solutions. Our commitment to creating a nurturing work environment is recognized by our certification as a Great Place to Work, where you will have opportunities for professional development, growth, and a chance to make a significant international impact.</div><div>We offer the convenience of remote work, allowing you to craft a work-life balance that suits your personal and professional needs. We're looking for candidates who are passionate about technology, proficient in English, and excited to engage in remote collaboration for a worldwide presence.</div><h3>About the Role</h3><p>We are looking for an experienced <strong>Senior React Native Engineer</strong> to help build, enhance, and refine a production mobile application using <strong>React Native, Expo, TypeScript, and modern React</strong>.</p><p>This is a highly hands-on frontend mobile engineering role focused on delivering polished, intuitive, and high-performance experiences across iOS and Android.</p><p>You'll join a small, fast-moving engineering team, collaborating directly with technical stakeholders and backend engineers to turn high-fidelity designs into producti",
+   "pubDate": 1795107723,
+   "expiryDate": 1798493236,
+   "applicationLink": "https://himalayas.app/companies/oowlish-technology/jobs/senior-react-native-engineer-expo-typescript?utm_source=api",
+   "guid": "https://himalayas.app/companies/oowlish-technology/jobs/senior-react-native-engineer-expo-typescript"
+  },
+  {
+   "title": "React Native Developer",
+   "excerpt": "We are looking for a talented and experienced React Native Developer to join our innovative team and help develop cutting-edge mobile solutions that align with our commitment to excellence.",
+   "companyName": "Hivex",
+   "companySlug": "hivex",
+   "companyLogo": "https://cdn-images.himalayas.app/tscbts3inxevaxnd6lj8tvl4xm7v",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "React-Native-Developer",
+    "Mobile-Application-Developer",
+    "React-Developer",
+    "Cross-Platform-Developer",
+    "Software-Developer",
+    "React-Native-Engineer",
+    "React-Native-Development",
+    "React-Native",
+    "Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<p>We are looking for a talented and experienced <strong>React Native Developer</strong> to join our innovative team and help develop cutting-edge mobile solutions that align with our commitment to excellence.</p><h3>Requirements:</h3><ul>\n<li>3+ years of experience with React Native.</li>\n<li>Excellent knowledge of React Native.</li>\n<li>Experience with React Native Web.</li>\n<li>Proficiency in writing clean and high-quality code in TypeScript.</li>\n<li>Experience working with RESTful APIs and Axios for HTTP requests.</li>\n<li>Deep understanding of Redux.</li>\n<li>Experience writing unit and integration tests.</li>\n<li>Proficiency with React Navigation.</li>\n<li>Understanding of debugging, analyzing, and improving application performance.</li>\n</ul><h3>Nice to Have:</h3><ul>\n<li>Experience with Redux Toolkit.</li>\n<li>Experience setting up CI/CD processes for mobile applications (GitHub Actions, CircleCI, Fastlane).</li>\n<li>Experience using Tamagui for creating adaptive interfaces.</li>\n<li>Knowledge required to write native modules in Obj-C/Swift or Java/Kotlin.</li>\n<li>Familiarity with Next.js.</li>\n<li>Experience in the fintech domain.</li>\n</ul><h3>What We Offer:</h3><ul>\n<li>Remote job with the freedom to work from anywhere in the world.</li>\n<li>Flexible work schedule tailored to your life and work needs.</li>\n<li>Competitive and timely salary.</li>\n<li>Opportunities for professional growth and development.</li>\n<li>The chance to gain experience in various fields and",
+   "pubDate": 1793535615,
+   "expiryDate": 1796932348,
+   "applicationLink": "https://himalayas.app/companies/hivex/jobs/react-native-developer-5428119961?utm_source=api",
+   "guid": "https://himalayas.app/companies/hivex/jobs/react-native-developer-5428119961"
+  }
+ ]
+}

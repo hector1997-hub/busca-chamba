@@ -1,0 +1,165 @@
+{
+ "data": [
+  {
+   "id": "react-front-end-developer-parrotbot-remote",
+   "type": "job",
+   "attributes": {
+    "title": "React Front-end Developer",
+    "description_headline": "Description",
+    "description": "<p>Ability to work well in a team environment and effectively communicate with both technical and non-technical stakeholders. Tech projects often involve collaboration with people from a variety of backgrounds, and the ability to communicate clearly and work well with others is crucial for success.</p><p>Familiarity with operating systems, such as Windows, Linux, or macOS. An understanding of operating systems is essential for many tech jobs, as it allows the candidate to install, configure, and troubleshoot software and hardware on those systems.</p>",
+    "projects": "<p>We empower our users to build amazing and beautiful content that is displayed on large screens in the education, retail, corporate communications, healthcare and hospitality environments.</p><p>We have lots of data pipelines, small machines, bots and apps. All neatly tied together. If you are a hacker at heart who enjoys many lean and clean projects, this could be an exciting opportunity for you.</p>",
+    "functions_headline": "The role",
+    "functions": "<p>We want you to be an integral part of the small clients team. You'll be able to take a leading role in delivering an excellent web experience to our 1,000+ customers and our thousands of users.</p><p>Responsibilities:</p><ul><li>Working with the design and backend engineering team to implement new features on the frontend</li><li>Making sure the web client can scale 7-10x in the next year</li><li>Maintaining security and stability during rapid growth</li><li>Help mitigate and resolve bugs / work with the customer support team to resolve frontend bugs</li></ul>",
+    "benefits_headline": "What we offer to you",
+    "benefits": "<ul><li>Remote work</li><li>Flexible work schedules and good work/life balance</li><li>Competitive pay + equity</li><li>Health &amp; dental insurance</li></ul><ul><li>100% Remote (we believe in trust and autonomy)</li><li>2 x Annual Team Retreats</li><li>Competitive salary</li><li>Medical, Dental with HSA option - 99% premiums paid (<i>US residents</i>)</li></ul>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "<ul><li>Prior history of open source contributions</li><li>Experience working in remote teams</li></ul>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "remote_full",
+     "paid_sick_days",
+     "computer_provided",
+     "vacation_on_birthday"
+    ],
+    "min_salary": 1500,
+    "max_salary": 1800,
+    "published_at": 1776283239,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 17,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 712213898,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 754705284,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 431202612,
+       "type": "tag"
+      },
+      {
+       "id": 821911115,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "parrotbot",
+      "type": "company",
+      "attributes": {
+       "name": "ParrotBot",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://sandbox.getonbrd.dev/jobs/react-front-end-developer-parrotbot-remote"
+   }
+  },
+  {
+   "id": "full-stack-rails-react-dev-impetuous-frog-sandbox-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Rails/React Dev",
+    "description_headline": "Description",
+    "description": "<p>Strong problem-solving skills and the ability to think critically. This is a crucial attribute for any tech job, as it allows the candidate to analyze and troubleshoot complex issues, and find innovative solutions to challenges.</p><p>A bachelor's degree in a related field such as computer science, information technology, or engineering. This requirement demonstrates a foundation in technical concepts and principles, as well as an understanding of the software development process.</p>",
+    "projects": "<p>We have deep experience building community from the ground up. We are building the best products to help companies manage and scale their user groups and event communities all over the world. We are a distributed company and strive to be as diverse as the people using our products.</p><p>Several Fortune 500 companies are among our customer list. We earn continously awards for customer satisfaction and environmental ethics. We are on our way to become a carbon-neutral company by next year. Accountability is huge and we strive to “wow” our clients every day.</p>",
+    "functions_headline": "The role",
+    "functions": "<p>We want you to be an integral part of the small clients team. You'll be able to take a leading role in delivering an excellent web experience to our 1,000+ customers and our thousands of users.</p><p>Responsibilities:</p><ul><li>Working with the design and backend engineering team to implement new features on the frontend</li><li>Making sure the web client can scale 7-10x in the next year</li><li>Maintaining security and stability during rapid growth</li><li>Help mitigate and resolve bugs / work with the customer support team to resolve frontend bugs</li></ul>",
+    "benefits_headline": "What we offer to you",
+    "benefits": "<p>We're happy to pay for coworking space near where you live if you like to be able to work from somewhere other than home. We have quarterly in-person team/developer meetings.</p>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "<ul><li>Experience with mobile</li><li>Experience with Objective-C</li><li>Familiarity with agile methodologies is a plus</li><li>Has experience shipping products</li><li>Self-starter with a passion for product development</li></ul><ul><li>Contributed open source code related to our tech stack</li><li>Led small project teams building and launching features</li><li>Built B2B SaaS products</li><li>Experience with sales or sales tools</li></ul>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": 3500,
+    "max_salary": 3900,
+    "published_at": 1773777639,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 8,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 712213898,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 758591768,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": []
+    },
+    "company": {
+     "data": {
+      "id": "impetuous-frog-sandbox",
+      "type": "company",
+      "attributes": {
+       "name": "Impetuous Frog Sandbox",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://sandbox.getonbrd.dev/jobs/full-stack-rails-react-dev-impetuous-frog-sandbox-remote"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 2,
+  "total_pages": 1
+ }
+}

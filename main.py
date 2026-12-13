@@ -21,7 +21,7 @@ from jobmatch.cv_reader import read_cv
 from jobmatch.llm import LLM, LLMError
 from jobmatch.matcher import extract_profile, prefilter, score_job
 from jobmatch.report import write_reports
-from jobmatch.sources import fetch_all
+from jobmatch.sources import fetch_all, source_label
 from jobmatch.storage import Storage
 from jobmatch.proposal import build_proposal, save_proposal
 from jobmatch.tailor import save_outputs, slug, tailor_cv
@@ -92,7 +92,7 @@ def main():
             continue
         results.append((job, a))
         db.save(job, a)
-        print(f"   [{i:>2}/{len(top)}] {a['puntaje']:>3}  {job.title[:55]} — {job.company[:25]} ({job.source})")
+        print(f"   [{i:>2}/{len(top)}] {a['puntaje']:>3}  {job.title[:55]} — {job.company[:25]} ({source_label(job.source)})")
 
     min_score = fil.get("puntaje_minimo", 65)
     chosen = sorted([r for r in results if r[1]["puntaje"] >= min_score],
@@ -140,7 +140,7 @@ def main():
     for job, a in results:
         rows.append({"puntaje": a["puntaje"], "veredicto": a.get("veredicto", ""), "tipo": job.kind, "idioma": job.language,
                      "titulo": job.title, "empresa": job.company, "ubicacion": job.location,
-                     "pago": job.salary, "fuente": job.source, "url": job.url,
+                     "pago": job.salary, "fuente": source_label(job.source), "url": job.url,
                      "coinciden": ", ".join(a.get("habilidades_que_coinciden", [])[:8]),
                      "faltan": ", ".join(a.get("requisitos_faltantes", [])[:6]),
                      "cv_adaptado": files_by_uid.get(job.uid, {}).get("docx", ""),
